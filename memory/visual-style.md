@@ -1,0 +1,14 @@
+---
+name: visual-style
+description: Chess2 look & feel – eerie Salad-Fingers-inspired but fully original art, no text anywhere
+metadata:
+  type: project
+---
+
+- The game must contain **no text** – everything is icons, pictures and animation (rule book shows move patterns on mini boards).
+- Theme is *inspired by* Salad Fingers (desolate yellow-green landscape, rust, creepy-cute hand-drawn style, line boil, film grain) but uses **no characters, names or art from it** – all original. Opponent is an original sack-head scarecrow face.
+- User picked mirror design "A": hand mirror on a stem with a ghostly face in the glass and a sweeping glint.
+- Captures: victim shakes/crumbles into rust flakes and a ghost floats up; bomb explosions have flash, sparks, smoke, big shake and persistent scorch marks.
+
+**Why:** User asked for Salad Fingers theme; we keep it original to avoid copying someone else's IP.
+**How to apply:** New pieces/effects should match pieces.js style (viewBox 100, 3px dark outline, bone-white vs rust palettes). Related: [[game-design]].
