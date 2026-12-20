@@ -6,7 +6,7 @@ metadata:
 ---
 
 - The game must contain **no text** – everything is icons, pictures and animation (rule book shows move patterns on mini boards).
-- Theme is *inspired by* Salad Fingers (desolate yellow-green landscape, rust, creepy-cute hand-drawn style, line boil, film grain) but uses **no characters, names or art from it** – all original. Opponent is an original sack-head scarecrow face.
+- Theme is *inspired by* Salad Fingers (desolate yellow-green landscape, rust, creepy-cute hand-drawn style, line boil, film grain) but uses **no characters, names or art from it** – all original. Opponent is an original hand-drawn devil (horns, slicked hair, curled mustache, goatee, red cape collar; strokes his mustache while thinking) – user asked for a classic cartoon-devil look, kept original.
 - User picked mirror design "A": hand mirror on a stem with a ghostly face in the glass and a sweeping glint.
 - Captures: victim shakes/crumbles into rust flakes and a ghost floats up; bomb explosions have flash, sparks, smoke, big shake and persistent scorch marks.
 

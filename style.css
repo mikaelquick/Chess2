@@ -46,10 +46,19 @@ body {
 .bar.bottom { min-height: 70px; }
 
 /* --- Fågelskrämman (datorn) --- */
-#faceBox { position: relative; width: 86px; height: 86px; flex: none; }
+#faceBox { position: relative; width: 96px; height: 104px; flex: none; margin-top: 18px; }
 #face { width: 100%; height: 100%; overflow: visible; transform-origin: 50% 100%; animation: bob 3.4s ease-in-out infinite; }
 @keyframes bob { 50% { transform: rotate(3deg) translateY(1px); } }
-#face .mouth, #face .xeyes, #face .sweat { display: none; }
+#face .mouth, #face .xeyes, #face .sweat, #face .hand { display: none; }
+#face.think .hand { display: inline; }
+#face .finger { transform-origin: 94px 98px; transform-box: view-box; }
+#face.think .finger { animation: stroke 1.1s ease-in-out infinite; }
+@keyframes stroke { 50% { transform: rotate(-14deg); } }
+#face.think .brow:first-of-type { transform: translateY(-3px); }
+#face.glee .brow, #face.laugh .brow { transform: translateY(2px) rotate(4deg); transform-box: fill-box; transform-origin: center; }
+#face.hurt .brow { transform: translateY(-4px); }
+#face.hurt .smug, #face.dead .smug { display: none; }
+#face.dead .horn { transform: rotate(20deg); transform-box: fill-box; transform-origin: bottom; }
 #face .lid { transform-origin: 50% 50%; transform: scaleY(0); transform-box: fill-box; animation: blink 5s infinite; }
 @keyframes blink { 0%, 93%, 100% { transform: scaleY(0); } 95% { transform: scaleY(1); } }
 #face.idle .m-idle, #face.think .m-idle { display: inline; }
@@ -65,11 +74,11 @@ body {
 #face.hurt .m-hurt, #face.hurt .sweat, #face.dead .m-hurt { display: inline; }
 #face.hurt { animation: hurt .12s linear 6; }
 @keyframes hurt { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
-#face.hurt .eye circle:first-child { r: 12; }
+#face.hurt .eye .white { ry: 6.5; rx: 7.5; }
 #face.dead .eyes { display: none; }
 #face.dead .xeyes { display: inline; }
 #face.dead { animation: none; transform: rotate(14deg) translateY(6px); transition: transform .8s; }
-#thinkDots { position: absolute; right: -14px; top: 0; display: flex; gap: 3px; opacity: 0; transition: opacity .2s; }
+#thinkDots { position: absolute; right: -18px; top: 6px; display: flex; gap: 3px; opacity: 0; transition: opacity .2s; }
 #face.think + #thinkDots { opacity: 1; }
 #thinkDots i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); animation: dot 1s infinite; }
 #thinkDots i:nth-child(2) { animation-delay: .15s; } #thinkDots i:nth-child(3) { animation-delay: .3s; }
@@ -292,7 +301,7 @@ body.b0 .pc { filter: url(#boil0); } body.b1 .pc { filter: url(#boil1); } body.b
 .card.rule .ic { width: 56px; height: 56px; }
 .arrow { width: 40px; height: 30px; }
 .face-mini svg { overflow: visible; }
-.face-mini .mouth, .face-mini .eyes, .face-mini .sweat { display: none; }
+.face-mini .mouth, .face-mini .eyes, .face-mini .sweat, .face-mini .hand { display: none; }
 .face-mini .m-hurt, .face-mini .xeyes { display: inline; }
 
 #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
@@ -300,7 +309,7 @@ body.b0 .pc { filter: url(#boil0); } body.b1 .pc { filter: url(#boil1); } body.b
 @media (max-width: 560px) {
   :root { --bs: min(96vw, calc(100dvh - 230px)); }
   .bar { gap: 6px; }
-  #faceBox { width: 64px; height: 64px; }
+  #faceBox { width: 66px; height: 72px; }
   .btn { width: 36px; height: 36px; padding: 5px; }
   #diff .btn { width: 28px; height: 28px; }
   #diff .btn i { width: 5px; height: 8px; }
