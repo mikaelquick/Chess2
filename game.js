@@ -276,7 +276,7 @@
       sqEls[S.sel].classList.remove('sel');
       els[S.sel] && els[S.sel].classList.remove('lifted');
     }
-    S.sel = -1; S.moves = [];
+    S.sel = -1; S.moves = []; armed = -1;
     marksEl.innerHTML = '';
     preview(-1);
   }
@@ -302,10 +302,19 @@
     return ((y * 10) | 0) * 10 + ((x * 10) | 0);
   }
 
-  function onSquare(i) {
+  let armed = -1;
+  function onSquare(i, touch) {
     if (!canPlay()) return;
     if (S.sel >= 0) {
       const ms = S.moves.filter((m) => m.t === i);
+      // På touch finns ingen hover: första trycket på ett bombdrag visar sprängområdet, andra utför draget.
+      if (ms.length && touch && bombInvolved(S.b, ms[0]) && armed !== i) {
+        armed = i;
+        previewAt = -2;
+        preview(i);
+        return;
+      }
+      armed = -1;
       if (ms.length) {
         deselect();
         if (ms.length > 1) choosePromo(ms); else playerMove(ms[0]);
@@ -656,9 +665,9 @@
   $('#book').onclick = (e) => { if (e.target.id === 'book') $('#book').classList.add('hidden'); };
   document.body.classList.toggle('mute', !Snd.on);
 
-  boardEl.addEventListener('pointerdown', (e) => { const i = idxFromEvent(e); if (i >= 0) onSquare(i); });
-  boardEl.addEventListener('pointermove', (e) => preview(idxFromEvent(e)));
-  boardEl.addEventListener('pointerleave', () => preview(-1));
+  boardEl.addEventListener('pointerdown', (e) => { const i = idxFromEvent(e); if (i >= 0) onSquare(i, e.pointerType !== 'mouse'); });
+  boardEl.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') preview(idxFromEvent(e)); });
+  boardEl.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') preview(-1); });
   document.addEventListener('pointerdown', () => Snd.init());
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { deselect(); $('#book').classList.add('hidden'); }
