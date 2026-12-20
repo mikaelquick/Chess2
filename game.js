@@ -624,6 +624,16 @@
   }
 
   /* ---------------- Kontroller ---------------- */
+  function renderFace(swap) {
+    faceEl.innerHTML = Faces.svg(S.diff);
+    if (swap) {
+      faceEl.parentElement.classList.remove('morph');
+      void faceEl.parentElement.offsetWidth;
+      faceEl.parentElement.classList.add('morph');
+      const r = faceEl.getBoundingClientRect();
+      Fx.puff(r.left + r.width / 2, r.top + r.height / 2, r.width * 0.6, 14, ['#d8d0b0', '#a89a78', '#6b5a3e'], 0.6);
+    }
+  }
   function updateDiff() {
     document.querySelectorAll('#diff .btn').forEach((b) => b.classList.toggle('on', +b.dataset.d === S.diff));
   }
@@ -633,6 +643,7 @@
       S.diff = +b.dataset.d;
       try { localStorage.setItem('s2diff', S.diff); } catch (e) {}
       updateDiff();
+      renderFace(true);
       Snd.select();
     };
   });
@@ -655,12 +666,11 @@
   });
 
   // Fågelskrämmans pupiller följer muspekaren
-  const pupils = faceEl.querySelectorAll('.pupil');
   document.addEventListener('pointermove', (e) => {
     const r = faceEl.getBoundingClientRect();
     const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
     const d = Math.hypot(dx, dy) || 1, k = Math.min(3.5, d / 40);
-    pupils.forEach((p) => { p.style.transform = `translate(${(dx / d) * k}px, ${(dy / d) * k}px)`; });
+    faceEl.querySelectorAll('.pupil').forEach((p) => { p.style.transform = `translate(${(dx / d) * k}px, ${(dy / d) * k}px)`; });
   });
 
   // Handritad "line boil": byt brusfilter några gånger per sekund
@@ -673,5 +683,6 @@
 
   buildSquares();
   updateDiff();
+  renderFace(false);
   newGame();
 })();
