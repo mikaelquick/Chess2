@@ -310,6 +310,7 @@ body.b0 .pc { filter: url(#boil0); } body.b1 .pc { filter: url(#boil1); } body.b
   background: rgba(40, 30, 15, .5); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
   animation: fadeIn .5s; transition: opacity .35s;
 }
+body.choosing #faceBox { visibility: hidden; }
 #start.leave { opacity: 0; pointer-events: none; }
 #start .pick { display: flex; gap: clamp(8px, 3vw, 36px); align-items: flex-end; padding: 16px; }
 #start .lvl {

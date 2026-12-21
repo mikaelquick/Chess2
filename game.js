@@ -649,6 +649,7 @@
     if (S.animating) return;
     startEl.querySelectorAll('.lvl').forEach((b) => b.classList.toggle('on', +b.dataset.d === S.diff));
     startEl.classList.remove('hidden', 'leave');
+    document.body.classList.add('choosing');
   }
   startEl.querySelectorAll('.lvl').forEach((b) => {
     const d = +b.dataset.d;
@@ -657,13 +658,13 @@
     b.onclick = () => {
       if (startEl.classList.contains('leave')) return;
       Snd.init(); Snd.select();
-      const changed = S.diff !== d;
       S.diff = d;
       try { localStorage.setItem('s2diff', d); } catch (e) {}
       startEl.classList.add('leave');
       setTimeout(() => {
         startEl.classList.add('hidden');
-        renderFace(changed);
+        document.body.classList.remove('choosing');
+        renderFace(true);
         newGame();
       }, 350);
     };
