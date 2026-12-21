@@ -89,6 +89,19 @@ const Pieces = (() => {
       </g>
       <path d="M60 18 L55 30 L61 36" stroke="${c.l}" stroke-width="1.4" fill="none" opacity=".8"/>`;
 
+  // 9: Fågelskrämman – säck på en påle, trasiga kläder, mörk hatt med fjäder
+  draw[9] = (c, w) => `${shadow}
+      <path d="M50 55 L50 90" stroke="${c.l}" stroke-width="5" stroke-linecap="round"/>
+      <g class="rags"><path d="M36 52 Q50 46 64 52 L68 80 L62 74 L58 84 L52 76 L46 85 L42 75 L36 82 L32 76 Z" fill="${c.s}" stroke="${c.l}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M50 52 L50 70 M44 58 L56 58" stroke="${c.l}" stroke-width="2" stroke-dasharray="3 3"/></g>
+      <path d="M37 33 Q36 15 50 15 Q64 15 63 33 Q64 48 50 49 Q36 48 37 33 Z" fill="${c.f}" stroke="${c.l}" stroke-width="3"/>
+      <path d="M40 46 Q50 52 60 46 L58 52 L42 52 Z" fill="${c.s}" stroke="${c.l}" stroke-width="2.5"/>
+      <circle cx="44" cy="31" r="3.6" fill="${c.e}"/><circle cx="57" cy="32" r="2.6" fill="${c.e}"/>
+      <path d="M42 41 Q50 45 58 40" stroke="${c.m}" stroke-width="2" fill="none"/>
+      <path d="M44 40 L44 43 M48 41.5 L48 44.5 M52 41.5 L52 44.5 M56 40.5 L56 43.5" stroke="${c.m}" stroke-width="1.4"/>
+      <path d="M30 20 Q50 14 70 20 Q66 15 62 14 L60 3 Q50 0 41 4 L39 14 Q34 15 30 20 Z" fill="${w ? '#6b5a3e' : '#2c1a0c'}" stroke="${c.l}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M60 10 Q72 0 80 2 Q72 8 62 13" fill="${c.l}" stroke="${c.l}" stroke-width="1.5"/>`;
+
   function svg(t, white) {
     const c = white ? PAL.w : PAL.b;
     return `<svg viewBox="0 0 100 100" class="pc">${draw[t](c, white)}</svg>`;

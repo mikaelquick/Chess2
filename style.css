@@ -238,6 +238,8 @@ body.b0 .pc { filter: url(#boil0); } body.b1 .pc { filter: url(#boil1); } body.b
 .pc .spark { transform-origin: 71px 8px; animation: spark .2s infinite alternate; }
 @keyframes spark { to { transform: scale(1.35) rotate(25deg); } }
 .pc .wing { transform-origin: 50px 55px; }
+.pc .rags { transform-origin: 50px 50px; animation: rags 3.2s ease-in-out infinite alternate; animation-delay: var(--bd, 0s); }
+@keyframes rags { from { transform: skewX(-3deg); } to { transform: skewX(4deg); } }
 .piece:hover .pc .wing { animation: flap .2s infinite alternate; }
 @keyframes flap { to { transform: rotate(-18deg); } }
 
@@ -303,6 +305,15 @@ body.b0 .pc { filter: url(#boil0); } body.b1 .pc { filter: url(#boil1); } body.b
 .mini i.mv::after { content: ''; position: absolute; inset: 32%; border-radius: 50%; background: var(--ink); }
 .mini i.ft::after { content: ''; position: absolute; inset: 32%; border-radius: 50%; background: var(--ink); opacity: .4; }
 .mini i.cp::after { content: ''; position: absolute; inset: 14%; border-radius: 50%; border: 2px solid #8c190a; }
+.mk.fear { background: repeating-linear-gradient(45deg, rgba(60, 25, 10, .28) 0 4px, transparent 4px 9px); animation: fearIn .4s ease-out; }
+.mk.fear::before { display: none; }
+@keyframes fearIn { from { opacity: 0; } }
+.mini i.fz { background-image: repeating-linear-gradient(45deg, rgba(60, 25, 10, .35) 0 3px, transparent 3px 7px); }
+.mini.s3.zone { width: 96px; height: 96px; }
+.mini i.no::after { content: ''; position: absolute; inset: 8%; z-index: 1; background:
+  linear-gradient(45deg, transparent 44%, rgba(150, 25, 10, .9) 44% 56%, transparent 56%),
+  linear-gradient(-45deg, transparent 44%, rgba(150, 25, 10, .9) 44% 56%, transparent 56%); }
+.mini i.fz svg { opacity: .55; filter: grayscale(.5); }
 .mini i.bl { background: #d9562a; animation: blastpulse .6s infinite alternate; }
 .mini i.kg { background: #f3d983; }
 .mini i svg { position: absolute; inset: 0; width: 100%; height: 100%; }

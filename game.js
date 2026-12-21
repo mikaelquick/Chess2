@@ -2,7 +2,7 @@
   const E = Engine;
   const $ = (s) => document.querySelector(s);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const BOMB = 6, KING = 7, MIRROR = 8;
+  const BOMB = 6, KING = 7, MIRROR = 8, SCARE = 9;
 
   const S = {
     b: null, turn: 1, sel: -1, moves: [], last: null, over: false, quiet: 0,
@@ -259,6 +259,14 @@
     sqEls[i].classList.add('sel');
     els[i] && els[i].classList.add('lifted');
     Snd.select();
+    const z = E.fearZone(S.b, 1);
+    if (z) z.forEach((v, idx) => {
+      if (!v || S.b[idx] === -SCARE) return;
+      const d = document.createElement('div');
+      d.className = 'mk fear';
+      setPos(d, idx);
+      marksEl.appendChild(d);
+    });
     const seen = new Set();
     let k = 0;
     for (const m of S.moves) {
@@ -590,6 +598,10 @@
       return cells;
     }
     cells[24] = 'me';
+    if (t === SCARE) {
+      cells[17] = 'mv'; cells[31] = 'mv';
+      return cells;
+    }
     if (t === 1) {
       cells[17] = 'mv'; cells[10] = 'ft'; cells[16] = 'cp'; cells[18] = 'cp';
       return cells;
@@ -605,9 +617,9 @@
   function buildBook() {
     const box = $('#bookCards');
     box.innerHTML = '';
-    for (const t of [5, 6, MIRROR, 1, 3, 4, 7]) {
+    for (const t of [5, 6, MIRROR, SCARE, 1, 3, 4, 7]) {
       const card = document.createElement('div');
-      card.className = 'card' + (t === 5 || t === 6 || t === MIRROR ? ' new' : '');
+      card.className = 'card' + (t === 5 || t === 6 || t === MIRROR || t === SCARE ? ' new' : '');
       let h = `<div class="ic">${Pieces.svg(t, true)}</div>`;
       const g = miniGrid(pattern(t), 7, { 24: Pieces.svg(t, true) });
       if (t === BOMB) {
@@ -615,6 +627,10 @@
         blast[0] = 'kg';
         const ex = miniGrid(blast, 3, { 4: Pieces.svg(BOMB, false), 0: Pieces.svg(KING, false), 8: Pieces.svg(4, true), 2: Pieces.svg(1, false) });
         h += `<div class="col">${g}${ex}</div>`;
+      } else if (t === SCARE) {
+        // fiender får inte gå till rutorna runt fågelskrämman
+        const zone = miniGrid(['fz no', 'fz', 'fz', 'fz', 'me', 'fz', 'fz', 'fz', 'fz no'], 3, { 4: Pieces.svg(SCARE, true), 0: Pieces.svg(5, false), 8: Pieces.svg(4, false) });
+        h += `<div class="col">${g}${zone.replace('mini s3', 'mini s3 zone')}</div>`;
       } else if (t === MIRROR) {
         const sw = ['', '', '', '', 'me', '', '', '', ''];
         const before = miniGrid(sw, 3, { 4: Pieces.svg(MIRROR, true), 2: Pieces.svg(4, true) });

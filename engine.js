@@ -13,14 +13,16 @@
  *  7 Kung    – 1 steg åt alla håll. Immun mot explosioner. Den som tar kungen vinner.
  *  8 Spegel  (NY) – går/slår 1 steg åt alla håll, ELLER byter plats med valfri egen pjäs inom 3 rutor
  *                   (inte en annan spegel, och en bonde får inte hamna på första/sista raden).
- *  Damen och springaren är borttagna från startuppställningen.
+ *  9 Fågelskrämma (NY) – går 1 steg rakt fram eller bak, kan inte slå. Fiendens pjäser får inte gå
+ *                   till rutorna runt den (men får slå själva fågelskrämman). Explosioner bryr sig inte.
+ *  Damen och springaren är borttagna från startuppställningen. Varannan bonde är en fågelskrämma.
  *
  * Filen är skriven som en fabrik så att den kan köras både i sidan och i en Web Worker.
  */
 function EngineFactory() {
-  const P = 1, N = 2, B = 3, R = 4, C = 5, X = 6, K = 7, M = 8;
-  const VAL = [0, 100, 310, 325, 500, 470, 340, 0, 300];
-  const ORDV = [0, 1, 3, 3.2, 5, 4.7, 3.4, 100, 3];
+  const P = 1, N = 2, B = 3, R = 4, C = 5, X = 6, K = 7, M = 8, F = 9;
+  const VAL = [0, 100, 310, 325, 500, 470, 340, 0, 300, 170];
+  const ORDV = [0, 1, 3, 3.2, 5, 4.7, 3.4, 100, 3, 1.7];
   const MATE = 1000000, INF = 1e9;
   const PROMOS = [C, R, X, B, M];
   const BACK = [R, M, B, C, X, K, C, B, M, R];
@@ -73,8 +75,9 @@ function EngineFactory() {
     const b = new Int8Array(100);
     for (let c = 0; c < 10; c++) {
       b[c] = -BACK[c];
-      b[10 + c] = -P;
-      b[80 + c] = P;
+      const front = c % 2 ? F : P; // varannan bonde är en fågelskrämma
+      b[10 + c] = -front;
+      b[80 + c] = front;
       b[90 + c] = BACK[c];
     }
     return b;
@@ -85,7 +88,31 @@ function EngineFactory() {
     else out.push({ f, t, pr: 0 });
   }
 
+  // Rutor runt fiendens fågelskrämmor som 'side' inte får gå till (1 = skrämd ruta).
+  function fearZone(b, side) {
+    let z = null;
+    const ef = -side * F;
+    for (let i = 0; i < 100; i++) {
+      if (b[i] !== ef) continue;
+      if (!z) z = new Uint8Array(100);
+      for (const n of KT[i]) z[n] = 1;
+    }
+    return z;
+  }
+
   function genMoves(b, side, caps) {
+    const out = genRaw(b, side, caps);
+    const z = fearZone(b, side);
+    if (!z) return out;
+    const ef = -side * F;
+    return out.filter((m) => {
+      if (z[m.t] && b[m.t] !== ef) return false;
+      if (b[m.t] * side > 0 && z[m.f]) return false; // spegelbyte: den andra pjäsen landar på m.f
+      return true;
+    });
+  }
+
+  function genRaw(b, side, caps) {
     const out = [];
     for (let i = 0; i < 100; i++) {
       const p = b[i];
@@ -123,6 +150,13 @@ function EngineFactory() {
             if (edge && (q === P || q === -P)) continue;
             out.push({ f: i, t: t2, pr: 0 });
           }
+          break;
+        }
+        case F: {
+          if (caps) break;
+          const r = (i / 10) | 0;
+          if (r > 0 && b[i - 10] === 0) out.push({ f: i, t: i - 10, pr: 0 });
+          if (r < 9 && b[i + 10] === 0) out.push({ f: i, t: i + 10, pr: 0 });
           break;
         }
         case X: {
@@ -215,6 +249,10 @@ function EngineFactory() {
       if (t === P) {
         const adv = p > 0 ? 8 - r : r - 1;
         v += adv * adv * 3 + (c >= 3 && c <= 6 ? 6 : 0);
+      } else if (t === F) {
+        // en fågelskrämma skyddar mest framför de egna pjäserna
+        const adv = p > 0 ? 8 - r : r - 1;
+        v += (adv >= 0 && adv <= 2 ? 10 : 0) + CENT[i] * 2;
       } else if (t === K) {
         v += (p > 0 ? (r >= 8 ? 25 : 0) : (r <= 1 ? 25 : 0)) - CENT[i] * 3;
       } else {
@@ -334,7 +372,7 @@ function EngineFactory() {
   }
 
   return {
-    P, N, B, R, C, X, K, M, VAL, initBoard, genMoves, applyMove, hasKing, kingAttacked,
+    P, N, B, R, C, X, K, M, F, VAL, fearZone, initBoard, genMoves, applyMove, hasKing, kingAttacked,
     onlyKings, evaluate, chooseMove,
   };
 }
