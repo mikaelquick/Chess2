@@ -647,6 +647,7 @@
   const startEl = $('#start');
   function showStart() {
     if (S.animating) return;
+    newGame(); // pjäserna ställs upp bakom startskärmen
     startEl.querySelectorAll('.lvl').forEach((b) => b.classList.toggle('on', +b.dataset.d === S.diff));
     startEl.classList.remove('hidden', 'leave');
     document.body.classList.add('choosing');
@@ -665,7 +666,6 @@
         startEl.classList.add('hidden');
         document.body.classList.remove('choosing');
         renderFace(true);
-        newGame();
       }, 350);
     };
   });
@@ -705,6 +705,5 @@
 
   buildSquares();
   renderFace(false);
-  newGame();
   showStart();
 })();
