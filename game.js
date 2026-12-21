@@ -703,6 +703,51 @@
     document.body.classList.add('b' + boil);
   }, 190);
 
+
+  // Kråkan på elledningen: gör något litet då och då (inte för ofta)
+  (() => {
+    const g = document.getElementById('wirecrow');
+    if (!g) return;
+    // Ledningen: kvadratisk kurva från stolpen (1385,368) via (1200,460) till (980,380)
+    const at = (t) => {
+      const u = 1 - t;
+      return [u * u * 1385 + 2 * t * u * 1200 + t * t * 980, u * u * 368 + 2 * t * u * 460 + t * t * 380];
+    };
+    const T0 = 0.06, T1 = 0.3; // håll kråkan nära stolpen, en bit från brädet
+    let t = 0.14;
+    const place = () => { const [x, y] = at(t); g.setAttribute('transform', `translate(${x.toFixed(1)} ${(y + 1).toFixed(1)})`); };
+    place();
+    const play = (cls, ms) => { g.classList.add(cls); setTimeout(() => g.classList.remove(cls), ms); };
+    function walk() {
+      let to = T0 + Math.random() * (T1 - T0);
+      if (Math.abs(to - t) < 0.05) to = t < (T0 + T1) / 2 ? T1 : T0;
+      g.classList.toggle('flip', to < t); // huvudet pekar åt vänster; vänd när den går mot stolpen
+      g.classList.add('walk');
+      const from = t, dur = Math.abs(to - from) * 9000, start = performance.now();
+      const step = (now) => {
+        const k = Math.min(1, (now - start) / dur);
+        t = from + (to - from) * k;
+        place();
+        if (k < 1) requestAnimationFrame(step);
+        else g.classList.remove('walk');
+      };
+      requestAnimationFrame(step);
+    }
+    const acts = [
+      walk, walk,
+      () => play('peck', 1000),
+      () => play('look', 1600),
+      () => play('hop', 550),
+      () => g.classList.toggle('flip'),
+    ];
+    (function next() {
+      setTimeout(() => {
+        if (!document.hidden) acts[(Math.random() * acts.length) | 0]();
+        next();
+      }, 9000 + Math.random() * 14000);
+    })();
+  })();
+
   buildSquares();
   renderFace(false);
   showStart();

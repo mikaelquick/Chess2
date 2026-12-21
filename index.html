@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Chess2</title>
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body class="b0">
 
@@ -60,13 +60,16 @@
     <path d="M1475 366 Q1550 420 1620 400" stroke-width="2.5"/>
   </g>
   <!-- En kråka på ledningen -->
-  <g class="wirecrow" transform="translate(1160 418)">
-    <ellipse cx="0" cy="0" rx="14" ry="11" fill="#2c2417"/>
-    <circle cx="-12" cy="-10" r="7" fill="#2c2417"/>
-    <path d="M-18 -11 L-30 -7 L-18 -6Z" fill="#2c2417"/>
-    <path d="M12 2 L26 10 L14 8Z" fill="#2c2417"/>
-    <circle cx="-14" cy="-11" r="1.6" fill="#e9dd8a"/>
+  <g class="wirecrow" id="wirecrow" transform="translate(1330 385)">
+    <g class="cf"><g class="cb">
+      <ellipse cx="0" cy="0" rx="14" ry="11" fill="#2c2417"/>
+      <g class="ch"><circle cx="-12" cy="-10" r="7" fill="#2c2417"/>
+      <path d="M-18 -11 L-30 -7 L-18 -6Z" fill="#2c2417"/>
+      <circle cx="-14" cy="-11" r="1.6" fill="#e9dd8a"/></g>
+      <path d="M12 2 L26 10 L14 8Z" fill="#2c2417"/>
+    </g></g>
   </g>
+
 </svg>
 <div id="grain" aria-hidden="true"></div>
 <div id="vignette" aria-hidden="true"></div>
@@ -144,10 +147,10 @@
 
 <canvas id="fx" aria-hidden="true"></canvas>
 
-<script src="engine.js?v=11"></script>
-<script src="pieces.js?v=11"></script>
-<script src="faces.js?v=11"></script>
-<script src="sound.js?v=11"></script>
-<script src="game.js?v=11"></script>
+<script src="engine.js?v=12"></script>
+<script src="pieces.js?v=12"></script>
+<script src="faces.js?v=12"></script>
+<script src="sound.js?v=12"></script>
+<script src="game.js?v=12"></script>
 </body>
 </html>
