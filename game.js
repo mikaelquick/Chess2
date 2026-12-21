@@ -643,21 +643,33 @@
       Fx.puff(r.left + r.width / 2, r.top + r.height / 2, r.width * 0.6, 14, ['#d8d0b0', '#a89a78', '#6b5a3e'], 0.6);
     }
   }
-  function updateDiff() {
-    document.querySelectorAll('#diff .btn').forEach((b) => b.classList.toggle('on', +b.dataset.d === S.diff));
+  // Startskärm: välj motståndare
+  const startEl = $('#start');
+  function showStart() {
+    if (S.animating) return;
+    startEl.querySelectorAll('.lvl').forEach((b) => b.classList.toggle('on', +b.dataset.d === S.diff));
+    startEl.classList.remove('hidden', 'leave');
   }
-  document.querySelectorAll('#diff .btn').forEach((b) => {
-    b.innerHTML = '<i></i>'.repeat(+b.dataset.d);
+  startEl.querySelectorAll('.lvl').forEach((b) => {
+    const d = +b.dataset.d;
+    b.querySelector('.pf').innerHTML = Faces.svg(d);
+    b.querySelector('.pips').innerHTML = '<i></i>'.repeat(d);
     b.onclick = () => {
-      S.diff = +b.dataset.d;
-      try { localStorage.setItem('s2diff', S.diff); } catch (e) {}
-      updateDiff();
-      renderFace(true);
-      Snd.select();
+      if (startEl.classList.contains('leave')) return;
+      Snd.init(); Snd.select();
+      const changed = S.diff !== d;
+      S.diff = d;
+      try { localStorage.setItem('s2diff', d); } catch (e) {}
+      startEl.classList.add('leave');
+      setTimeout(() => {
+        startEl.classList.add('hidden');
+        renderFace(changed);
+        newGame();
+      }, 350);
     };
   });
-  $('#btnNew').onclick = newGame;
-  $('#again').onclick = newGame;
+  $('#btnNew').onclick = showStart;
+  $('#again').onclick = showStart;
   $('#btnUndo').onclick = undo;
   $('#btnSound').onclick = () => { Snd.init(); document.body.classList.toggle('mute', !Snd.toggle()); };
   $('#btnBook').onclick = () => { buildBook(); $('#book').classList.remove('hidden'); };
@@ -691,7 +703,7 @@
   }, 190);
 
   buildSquares();
-  updateDiff();
   renderFace(false);
   newGame();
+  showStart();
 })();
