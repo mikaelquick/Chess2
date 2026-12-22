@@ -1,5 +1,5 @@
 /* Chess2 — regelmotor + AI.
- * Bräde 10x10, index = rad*10 + kolumn, rad 0 = datorns baksida (svart), rad 9 = spelarens (vit).
+ * Bräde 8x8 (SZ), index = rad*SZ + kolumn, rad 0 = datorns baksida (svart), rad SZ-1 = spelarens (vit).
  * Positiva tal = spelaren (vit), negativa = datorn (svart).
  *
  * Pjäser:
@@ -7,40 +7,42 @@
  *  2 Springare – som vanligt.
  *  3 Löpare  – som vanligt.
  *  4 Torn    – som vanligt.
- *  5 Kråka   (NY) – hoppar exakt 2 eller 3 rutor i någon av 8 riktningar, över allt i vägen.
+ *  5 Kråka   (NY) – hoppar exakt 2 rutor i någon av 8 riktningar, över allt i vägen.
  *  6 Rostbomb (NY) – 1 steg åt alla håll eller glider 2 steg rakt. När den slår ELLER blir slagen
  *                    exploderar den: allt runtom (utom kungar) förstörs, och andra bomber kedjereagerar.
  *  7 Kung    – 1 steg åt alla håll. Immun mot explosioner. Den som tar kungen vinner.
  *  8 Spegel  (NY) – går/slår 1 steg åt alla håll, ELLER byter plats med valfri egen pjäs inom 3 rutor
  *                   (inte en annan spegel, och en bonde får inte hamna på första/sista raden).
- *  9 Fågelskrämma (NY) – går 1 steg rakt fram eller bak, kan inte slå. Fiendens pjäser får inte gå
+ *  9 Fågelskrämma (NY) – går/slår 1 steg rakt (fram, bak, åt sidorna). Fiendens pjäser får inte gå
  *                   till rutorna runt den (men får slå själva fågelskrämman). Explosioner bryr sig inte.
- *  Damen och springaren är borttagna från startuppställningen. Varannan bonde är en fågelskrämma.
+ *  Damen och springaren är borttagna. Bonderaden blandar bönder, fågelskrämmor och speglar.
  *
  * Filen är skriven som en fabrik så att den kan köras både i sidan och i en Web Worker.
  */
 function EngineFactory() {
   const P = 1, N = 2, B = 3, R = 4, C = 5, X = 6, K = 7, M = 8, F = 9;
-  const VAL = [0, 100, 310, 325, 500, 470, 340, 0, 300, 170];
-  const ORDV = [0, 1, 3, 3.2, 5, 4.7, 3.4, 100, 3, 1.7];
+  const VAL = [0, 100, 310, 325, 500, 330, 340, 0, 300, 260];
+  const ORDV = [0, 1, 3, 3.2, 5, 3.3, 3.4, 100, 3, 2.6];
   const MATE = 1000000, INF = 1e9;
   const PROMOS = [C, R, X, B, M];
-  const BACK = [R, M, B, C, X, K, C, B, M, R];
+  const SZ = 8, NSQ = SZ * SZ, LAST = SZ - 1;
+  const BACK = [R, C, B, X, K, B, C, R];
+  const FRONT = [P, F, M, P, P, M, F, P];
 
   const KD = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
   const ND = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]];
   const CD = [];
-  KD.forEach(([a, b]) => { CD.push([a * 2, b * 2]); CD.push([a * 3, b * 3]); });
+  KD.forEach(([a, b]) => { CD.push([a * 2, b * 2]); });
   const OD = [[-1, 0], [1, 0], [0, -1], [0, 1]];
   const DD = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
 
   function leapTable(D) {
     const t = [];
-    for (let i = 0; i < 100; i++) {
-      const r = (i / 10) | 0, c = i % 10, a = [];
+    for (let i = 0; i < NSQ; i++) {
+      const r = (i / SZ) | 0, c = i % SZ, a = [];
       for (const [dr, dc] of D) {
         const rr = r + dr, cc = c + dc;
-        if (rr >= 0 && rr < 10 && cc >= 0 && cc < 10) a.push(rr * 10 + cc);
+        if (rr >= 0 && rr < SZ && cc >= 0 && cc < SZ) a.push(rr * SZ + cc);
       }
       t.push(a);
     }
@@ -48,37 +50,36 @@ function EngineFactory() {
   }
   function rayTable(D) {
     const t = [];
-    for (let i = 0; i < 100; i++) {
-      const r = (i / 10) | 0, c = i % 10, rays = [];
+    for (let i = 0; i < NSQ; i++) {
+      const r = (i / SZ) | 0, c = i % SZ, rays = [];
       for (const [dr, dc] of D) {
         const ray = [];
         let rr = r + dr, cc = c + dc;
-        while (rr >= 0 && rr < 10 && cc >= 0 && cc < 10) { ray.push(rr * 10 + cc); rr += dr; cc += dc; }
+        while (rr >= 0 && rr < SZ && cc >= 0 && cc < SZ) { ray.push(rr * SZ + cc); rr += dr; cc += dc; }
         rays.push(ray);
       }
       t.push(rays);
     }
     return t;
   }
-  const KT = leapTable(KD), NT = leapTable(ND), CT = leapTable(CD);
+  const KT = leapTable(KD), NT = leapTable(ND), CT = leapTable(CD), WT = leapTable(OD);
   const ORAY = rayTable(OD), DRAY = rayTable(DD);
   const SD = [];
   for (let dr = -3; dr <= 3; dr++) for (let dc = -3; dc <= 3; dc++) if (dr || dc) SD.push([dr, dc]);
   const ST = leapTable(SD);
   const CENT = [];
-  for (let i = 0; i < 100; i++) {
-    const r = (i / 10) | 0, c = i % 10;
-    CENT.push((4.5 - Math.abs(c - 4.5)) + (4.5 - Math.abs(r - 4.5)));
+  for (let i = 0; i < NSQ; i++) {
+    const r = (i / SZ) | 0, c = i % SZ;
+    CENT.push((LAST / 2 - Math.abs(c - LAST / 2)) + (LAST / 2 - Math.abs(r - LAST / 2)));
   }
 
   function initBoard() {
-    const b = new Int8Array(100);
-    for (let c = 0; c < 10; c++) {
+    const b = new Int8Array(NSQ);
+    for (let c = 0; c < SZ; c++) {
       b[c] = -BACK[c];
-      const front = c % 2 ? F : P; // varannan bonde är en fågelskrämma
-      b[10 + c] = -front;
-      b[80 + c] = front;
-      b[90 + c] = BACK[c];
+      b[SZ + c] = -FRONT[c];
+      b[(LAST - 1) * SZ + c] = FRONT[c];
+      b[LAST * SZ + c] = BACK[c];
     }
     return b;
   }
@@ -92,9 +93,9 @@ function EngineFactory() {
   function fearZone(b, side) {
     let z = null;
     const ef = -side * F;
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < NSQ; i++) {
       if (b[i] !== ef) continue;
-      if (!z) z = new Uint8Array(100);
+      if (!z) z = new Uint8Array(NSQ);
       for (const n of KT[i]) z[n] = 1;
     }
     return z;
@@ -106,7 +107,7 @@ function EngineFactory() {
     if (!z) return out;
     const ef = -side * F;
     return out.filter((m) => {
-      if (z[m.t] && b[m.t] !== ef) return false;
+      if (z[m.t] && b[m.t] !== ef && b[m.t] !== -side * K) return false; // kungen skyddas inte
       if (b[m.t] * side > 0 && z[m.f]) return false; // spegelbyte: den andra pjäsen landar på m.f
       return true;
     });
@@ -114,25 +115,25 @@ function EngineFactory() {
 
   function genRaw(b, side, caps) {
     const out = [];
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < NSQ; i++) {
       const p = b[i];
       if (p === 0 || (p > 0) !== (side > 0)) continue;
       const t = p < 0 ? -p : p;
       switch (t) {
         case P: {
-          const r = (i / 10) | 0, c = i % 10, dr = side > 0 ? -1 : 1, r1 = r + dr;
-          if (r1 < 0 || r1 > 9) break;
-          const last = r1 === (side > 0 ? 0 : 9);
-          const one = r1 * 10 + c;
+          const r = (i / SZ) | 0, c = i % SZ, dr = side > 0 ? -1 : 1, r1 = r + dr;
+          if (r1 < 0 || r1 > LAST) break;
+          const last = r1 === (side > 0 ? 0 : LAST);
+          const one = r1 * SZ + c;
           if (!caps && b[one] === 0) {
             addP(out, i, one, last);
-            if (r === (side > 0 ? 8 : 1)) {
-              const two = (r + 2 * dr) * 10 + c;
+            if (r === (side > 0 ? LAST - 1 : 1)) {
+              const two = (r + 2 * dr) * SZ + c;
               if (b[two] === 0) out.push({ f: i, t: two, pr: 0 });
             }
           }
           if (c > 0 && b[one - 1] * side < 0) addP(out, i, one - 1, last);
-          if (c < 9 && b[one + 1] * side < 0) addP(out, i, one + 1, last);
+          if (c < LAST && b[one + 1] * side < 0) addP(out, i, one + 1, last);
           break;
         }
         case N: leap(b, side, caps, i, NT[i], out); break;
@@ -143,7 +144,7 @@ function EngineFactory() {
         case M: {
           leap(b, side, caps, i, KT[i], out);
           if (caps) break;
-          const r = (i / 10) | 0, edge = r === 0 || r === 9;
+          const r = (i / SZ) | 0, edge = r === 0 || r === LAST;
           for (const t2 of ST[i]) {
             const q = b[t2];
             if (q * side <= 0 || q === M || q === -M) continue;
@@ -152,13 +153,7 @@ function EngineFactory() {
           }
           break;
         }
-        case F: {
-          if (caps) break;
-          const r = (i / 10) | 0;
-          if (r > 0 && b[i - 10] === 0) out.push({ f: i, t: i - 10, pr: 0 });
-          if (r < 9 && b[i + 10] === 0) out.push({ f: i, t: i + 10, pr: 0 });
-          break;
-        }
+        case F: leap(b, side, caps, i, WT[i], out); break;
         case X: {
           leap(b, side, caps, i, KT[i], out);
           for (const ray of ORAY[i]) {
@@ -207,7 +202,7 @@ function EngineFactory() {
     return rec ? { b: nb, ev } : nb;
   }
   function explode(nb, center, ev) {
-    const done = new Uint8Array(100);
+    const done = new Uint8Array(NSQ);
     const q = [center];
     done[center] = 1;
     while (q.length) {
@@ -235,26 +230,26 @@ function EngineFactory() {
     return genMoves(b, -side, true).some(m => b[m.t] === k);
   }
   function onlyKings(b) {
-    for (let i = 0; i < 100; i++) if (b[i] !== 0 && b[i] !== K && b[i] !== -K) return false;
+    for (let i = 0; i < NSQ; i++) if (b[i] !== 0 && b[i] !== K && b[i] !== -K) return false;
     return true;
   }
 
   function evaluate(b) {
     let s = 0;
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < NSQ; i++) {
       const p = b[i];
       if (p === 0) continue;
-      const t = p < 0 ? -p : p, r = (i / 10) | 0, c = i % 10;
+      const t = p < 0 ? -p : p, r = (i / SZ) | 0, c = i % SZ;
       let v = VAL[t];
       if (t === P) {
-        const adv = p > 0 ? 8 - r : r - 1;
-        v += adv * adv * 3 + (c >= 3 && c <= 6 ? 6 : 0);
+        const adv = p > 0 ? LAST - 1 - r : r - 1;
+        v += adv * adv * 4 + (c >= 2 && c <= 5 ? 6 : 0);
       } else if (t === F) {
         // en fågelskrämma skyddar mest framför de egna pjäserna
-        const adv = p > 0 ? 8 - r : r - 1;
+        const adv = p > 0 ? LAST - 1 - r : r - 1;
         v += (adv >= 0 && adv <= 2 ? 10 : 0) + CENT[i] * 2;
       } else if (t === K) {
-        v += (p > 0 ? (r >= 8 ? 25 : 0) : (r <= 1 ? 25 : 0)) - CENT[i] * 3;
+        v += (p > 0 ? (r >= LAST - 1 ? 25 : 0) : (r <= 1 ? 25 : 0)) - CENT[i] * 3;
       } else {
         v += CENT[i] * (t === C ? 5 : 4);
       }
@@ -372,7 +367,7 @@ function EngineFactory() {
   }
 
   return {
-    P, N, B, R, C, X, K, M, F, VAL, fearZone, initBoard, genMoves, applyMove, hasKing, kingAttacked,
+    SZ, NSQ, P, N, B, R, C, X, K, M, F, VAL, fearZone, initBoard, genMoves, applyMove, hasKing, kingAttacked,
     onlyKings, evaluate, chooseMove,
   };
 }

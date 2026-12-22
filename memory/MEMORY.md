@@ -1,4 +1,4 @@
-- [Game design](game-design.md) — rules: 10x10, crow/bomb/mirror, no queen/knight, capture king to win
+- [Game design](game-design.md) — rules: 8x8, crow/bomb/mirror/scarecrow, no queen/knight, capture king to win
 - [Visual style](visual-style.md) — no text, eerie original art inspired by Salad Fingers, mirror design A
 - [User preferences](user-preferences.md) — Swedish, no background music, show visual options first, commit memory at session end
 - [Deployment](deployment.md) — GitHub repo + GitHub Pages URL, bump ?v= cache version

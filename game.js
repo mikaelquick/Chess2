@@ -3,6 +3,8 @@
   const $ = (s) => document.querySelector(s);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const BOMB = 6, KING = 7, MIRROR = 8, SCARE = 9;
+  const SZ = E.SZ, NSQ = E.NSQ, LAST = SZ - 1;
+  document.documentElement.style.setProperty('--n', SZ);
 
   const S = {
     b: null, turn: 1, sel: -1, moves: [], last: null, over: false, quiet: 0,
@@ -13,7 +15,7 @@
 
   const boardEl = $('#board'), squaresEl = $('#squares'), piecesEl = $('#pieces'),
     marksEl = $('#marks'), scorchEl = $('#scorch'), frameEl = $('#frame'), faceEl = $('#face');
-  const els = new Array(100).fill(null);
+  const els = new Array(NSQ).fill(null);
   const sqEls = [];
 
   /* ---------------- Partikeleffekter (canvas) ---------------- */
@@ -145,10 +147,10 @@
   }
 
   /* ---------------- Hjälpare ---------------- */
-  function setPos(el, i) { el.style.setProperty('--x', i % 10); el.style.setProperty('--y', (i / 10) | 0); }
+  function setPos(el, i) { el.style.setProperty('--x', i % SZ); el.style.setProperty('--y', (i / SZ) | 0); }
   function center(i) {
-    const r = boardEl.getBoundingClientRect(), s = r.width / 10;
-    return [r.left + ((i % 10) + 0.5) * s, r.top + (((i / 10) | 0) + 0.5) * s, s];
+    const r = boardEl.getBoundingClientRect(), s = r.width / SZ;
+    return [r.left + ((i % SZ) + 0.5) * s, r.top + (((i / SZ) | 0) + 0.5) * s, s];
   }
   function shake(cls) {
     frameEl.classList.remove('shake', 'bigshake');
@@ -167,9 +169,9 @@
 
   /* ---------------- Rendering ---------------- */
   function buildSquares() {
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < NSQ; i++) {
       const d = document.createElement('div');
-      d.className = 'sq' + ((((i / 10) | 0) + (i % 10)) % 2 ? ' d' : '');
+      d.className = 'sq' + ((((i / SZ) | 0) + (i % SZ)) % 2 ? ' d' : '');
       d.style.setProperty('--sx', (Math.random() * 100) + '%');
       d.style.setProperty('--sy', (Math.random() * 100) + '%');
       d.style.setProperty('--so', (0.08 + Math.random() * 0.35).toFixed(2));
@@ -191,12 +193,12 @@
   function renderAll(spawn) {
     piecesEl.innerHTML = '';
     els.fill(null);
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < NSQ; i++) {
       if (!S.b[i]) continue;
       const el = makePiece(i, S.b[i]);
       if (spawn) {
-        const r = (i / 10) | 0, dist = r < 5 ? r : 9 - r;
-        el.style.setProperty('--sd', (dist * 0.12 + (i % 10) * 0.03).toFixed(2) + 's');
+        const r = (i / SZ) | 0, dist = r < SZ / 2 ? r : LAST - r;
+        el.style.setProperty('--sd', (dist * 0.12 + (i % SZ) * 0.03).toFixed(2) + 's');
         el.classList.add('spawn');
         setTimeout(() => el.classList.remove('spawn'), 1200);
       }
@@ -209,7 +211,7 @@
   }
   /* Säkerhetsnät: se till att DOM matchar brädet efter animationer. */
   function reconcile() {
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < NSQ; i++) {
       const p = S.b[i], el = els[i];
       if (!p) { if (el) { el.remove(); els[i] = null; } continue; }
       if (!el || +el.dataset.p !== p) { if (el) el.remove(); makePiece(i, p); }
@@ -307,7 +309,7 @@
     const r = boardEl.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
     if (x < 0 || x >= 1 || y < 0 || y >= 1) return -1;
-    return ((y * 10) | 0) * 10 + ((x * 10) | 0);
+    return ((y * SZ) | 0) * SZ + ((x * SZ) | 0);
   }
 
   let armed = -1;
@@ -483,7 +485,7 @@
   }
 
   function burnPiece(el, idx, c0) {
-    const dx = (idx % 10) - (c0 % 10), dy = ((idx / 10) | 0) - ((c0 / 10) | 0);
+    const dx = (idx % SZ) - (c0 % SZ), dy = ((idx / SZ) | 0) - ((c0 / SZ) | 0);
     el.style.setProperty('--dx', (dx * 120 + (Math.random() - 0.5) * 60) + '%');
     el.style.setProperty('--dy', (dy * 120 - 80 - Math.random() * 60) + '%');
     el.style.setProperty('--rot', ((Math.random() - 0.5) * 900 | 0) + 'deg');
@@ -598,18 +600,15 @@
       return cells;
     }
     cells[24] = 'me';
-    if (t === SCARE) {
-      cells[17] = 'mv'; cells[31] = 'mv';
-      return cells;
-    }
     if (t === 1) {
       cells[17] = 'mv'; cells[10] = 'ft'; cells[16] = 'cp'; cells[18] = 'cp';
       return cells;
     }
-    const b = new Int8Array(100);
-    b[44] = t;
+    // pjäsen står på (3,3); minibrädet visar rad/kolumn 0–6
+    const b = new Int8Array(NSQ);
+    b[3 * SZ + 3] = t;
     for (const m of E.genMoves(b, 1, false)) {
-      const r = ((m.t / 10) | 0) - 1, c = (m.t % 10) - 1;
+      const r = (m.t / SZ) | 0, c = m.t % SZ;
       if (r >= 0 && r < 7 && c >= 0 && c < 7) cells[r * 7 + c] = 'mv';
     }
     return cells;

@@ -150,7 +150,7 @@ body.mute #btnSound .mute { display: inline; }
 @keyframes bigshake { 10% { transform: translate(-12px, 6px) rotate(-2deg); } 25% { transform: translate(10px, -8px) rotate(1.4deg); } 40% { transform: translate(-8px, -5px) rotate(-1.5deg); } 55% { transform: translate(7px, 6px) rotate(.5deg); } 70% { transform: translate(-4px, 3px) rotate(-1deg); } 85% { transform: translate(2px, -2px); } }
 
 #board { position: relative; width: var(--bs); height: var(--bs); cursor: pointer; border: 3px solid var(--ink); }
-#squares { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(10, 1fr); }
+#squares { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n, 8), 1fr); grid-template-rows: repeat(var(--n, 8), 1fr); }
 .sq { position: relative; background: var(--light); }
 .sq.d { background: var(--dark); }
 .sq::before {
@@ -165,14 +165,14 @@ body.mute #btnSound .mute { display: inline; }
 
 #scorch, #marks, #pieces { position: absolute; inset: 0; pointer-events: none; }
 .scorch {
-  position: absolute; width: 10%; height: 10%;
+  position: absolute; width: calc(100% / var(--n, 8)); height: calc(100% / var(--n, 8));
   background: radial-gradient(circle, rgba(25, 12, 2, .75) 0 25%, rgba(40, 20, 5, .35) 45%, transparent 70%);
   transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%)) rotate(var(--r)) scale(1.5);
   animation: scorchIn 1.5s ease-out;
 }
 @keyframes scorchIn { from { opacity: 0; } }
 
-.mk { position: absolute; width: 10%; height: 10%; transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%)); display: flex; align-items: center; justify-content: center; }
+.mk { position: absolute; width: calc(100% / var(--n, 8)); height: calc(100% / var(--n, 8)); transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%)); display: flex; align-items: center; justify-content: center; }
 .mk::before { content: ''; display: block; width: 28%; height: 28%; border-radius: 50%; background: rgba(42, 33, 22, .55); animation: mkIn .25s cubic-bezier(.3, 1.8, .5, 1) backwards; animation-delay: var(--dl); }
 .mk.cap::before { width: 86%; height: 86%; background: transparent; border: 4px dashed rgba(140, 25, 10, .85); animation: mkIn .25s cubic-bezier(.3, 1.8, .5, 1) backwards, spin 6s linear infinite; animation-delay: var(--dl), 0s; }
 .mk.boom::before { width: 90%; height: 90%; border-radius: 0; background: rgba(220, 70, 20, .55);
@@ -182,7 +182,7 @@ body.mute #btnSound .mute { display: inline; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .piece {
-  position: absolute; left: 0; top: 0; width: 10%; height: 10%; z-index: 2;
+  position: absolute; left: 0; top: 0; width: calc(100% / var(--n, 8)); height: calc(100% / var(--n, 8)); z-index: 2;
   transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%));
   transition: transform .34s cubic-bezier(.55, 0, .3, 1);
 }
@@ -243,7 +243,7 @@ body.b0 .pc { filter: url(#boil0); } body.b1 .pc { filter: url(#boil1); } body.b
 .piece:hover .pc .wing { animation: flap .2s infinite alternate; }
 @keyframes flap { to { transform: rotate(-18deg); } }
 
-.ghost { position: absolute; width: 10%; height: 10%; z-index: 8; pointer-events: none;
+.ghost { position: absolute; width: calc(100% / var(--n, 8)); height: calc(100% / var(--n, 8)); z-index: 8; pointer-events: none;
   transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%)); }
 .ghost svg { width: 100%; height: 100%; animation: ghost 1.6s ease-out forwards; filter: url(#boil1); }
 @keyframes ghost {
